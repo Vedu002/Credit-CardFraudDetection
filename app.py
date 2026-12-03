@@ -8,6 +8,7 @@ import os
 import time
 
 import altair as alt
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -17,11 +18,20 @@ from src.models.inference import load_artifacts, predict, get_risk_tier
 from src.models.explainer import (
     init_explainers,
     get_meta_shap_explanation,
-    get_shap_explanation,
+    get_shap_explanation_object,
+    get_feature_shap_df,
+    get_batch_mean_shap_df,
     get_top_drivers,
 )
 from src.ui.styles import get_full_css
-from src.ui.charts import configure_chart_theme, build_model_comparison_bar
+from src.ui.charts import (
+    configure_chart_theme,
+    build_model_comparison_bar,
+    build_meta_shap_chart,
+    build_feature_shap_chart,
+    build_batch_shap_chart,
+    build_shap_waterfall_figure,
+)
 from src.ui.components import (
     render_hero_banner,
     render_kpi_cards,
@@ -281,6 +291,12 @@ with tab_batch:
                         ).properties(title="Exposure vs Risk Score (SymLog Scale)", height=280)
                         st.altair_chart(configure_chart_theme(scatter_chart, is_dark), use_container_width=True)
 
+                with st.expander("🔍 Global Explainable AI (Mean |SHAP| Across Batch)", expanded=True):
+                    batch_shap_df = get_batch_mean_shap_df(
+                        explainers["base"], art["scaler"], df_to_score, art["feature_names"], top_k=12
+                    )
+                    st.altair_chart(build_batch_shap_chart(batch_shap_df, is_dark), use_container_width=True)
+
                 st.markdown("<h4 style='font-size: 1.05rem; font-weight: 700; margin-top: 20px;'>Quarantine Stream & Risk Inspector</h4>", unsafe_allow_html=True)
                 filter_tier = st.selectbox(
                     "Filter stream view:",
@@ -492,10 +508,23 @@ with tab_single:
         meta_contribs = get_meta_shap_explanation(explainers["meta"], model_probs)
         render_meta_shap_contributions(meta_contribs, is_dark)
 
-        st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
-        shap_vals, _ = get_shap_explanation(explainers["base"], art["scaler"], row_dict, art["feature_names"])
+        st.markdown("<div style='margin-top: 12px;'></div>", unsafe_allow_html=True)
+        shap_exp = get_shap_explanation_object(explainers["base"], art["scaler"], row_dict, art["feature_names"])
+        shap_vals = np.asarray(shap_exp.values)
         drivers = get_top_drivers(shap_vals, art["feature_names"], row_dict, top_k=3)
         render_shap_drivers(drivers["risk_drivers"], drivers["mitigating_factors"], is_dark)
+
+        shap_g1, shap_g2 = st.columns(2)
+        with shap_g1:
+            st.altair_chart(build_meta_shap_chart(meta_contribs, is_dark), use_container_width=True)
+        with shap_g2:
+            feat_shap_df = get_feature_shap_df(shap_vals, art["feature_names"], row_dict, top_k=10)
+            st.altair_chart(build_feature_shap_chart(feat_shap_df, is_dark), use_container_width=True)
+
+        st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
+        waterfall_fig = build_shap_waterfall_figure(shap_exp, max_display=10, dark=is_dark)
+        st.pyplot(waterfall_fig, clear_figure=True)
+        plt.close(waterfall_fig)
 
 
 # ============================================================================

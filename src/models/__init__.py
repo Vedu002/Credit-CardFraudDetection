@@ -6,7 +6,10 @@ from src.models.explainer import (
     init_explainer,
     init_explainers,
     get_meta_shap_explanation,
+    get_shap_explanation_object,
     get_shap_explanation,
+    get_feature_shap_df,
+    get_batch_mean_shap_df,
     get_top_drivers,
 )
 
@@ -21,6 +24,9 @@ __all__ = [
     "init_explainer",
     "init_explainers",
     "get_meta_shap_explanation",
+    "get_shap_explanation_object",
     "get_shap_explanation",
+    "get_feature_shap_df",
+    "get_batch_mean_shap_df",
     "get_top_drivers",
 ]
