@@ -1,9 +1,18 @@
 {
   "data": "creditcard.csv",
-  "epochs": 15,
-  "batch_size": 2048,
+  "epochs": 10,
+  "batch_size": 4096,
   "threshold": 0.5,
   "sample": null,
   "seed": 42,
-  "out": "results"
+  "split_mode": "time",
+  "engineer": true,
+  "no_calibrate": false,
+  "out": "results",
+  "train_rows": 145251,
+  "es_rows": 25633,
+  "val_rows": 56961,
+  "test_rows": 56962,
+  "calibrated": true,
+  "meta_scale_pos_weight": 1.0
 }

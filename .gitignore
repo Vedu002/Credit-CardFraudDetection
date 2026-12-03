@@ -1,6 +1,27 @@
+# Virtual Environments
 venv/
+.venv/
+env/
+
+# Python cache & artifacts
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Datasets & Large Files
 creditcard.csv
+docs/*.pdf
+
+# IDEs & Editor configs
+.idea/
+*.swp
+*.swo
+
+# Environment variables
 .env
+.env.*
+!.env.example
